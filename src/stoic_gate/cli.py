@@ -1,4 +1,4 @@
-"""Command-line interface for aurelius-stoic-gate (9 subcommands)."""
+"""Command-line interface for stoic-gate (9 subcommands)."""
 from __future__ import annotations
 
 import argparse
@@ -30,7 +30,7 @@ def _emit(data: Any, *, as_json: bool = True) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="aurelius-stoic-gate",
+        prog="stoic-gate",
         description="Stoic dichotomy-of-control filter and Closed-Open-Half-Open emotional circuit breaker.",
     )
     sub = parser.add_subparsers(dest="command", required=True)

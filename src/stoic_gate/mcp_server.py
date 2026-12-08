@@ -1,4 +1,4 @@
-"""Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for aurelius-stoic-gate."""
+"""Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for stoic-gate."""
 from __future__ import annotations
 
 import json
@@ -14,19 +14,19 @@ from .engine import (
 )
 from .rust_core import benchmark_backends
 
-SERVER_NAME = "aurelius-stoic-gate-mcp"
-SERVER_VERSION = "1.0.0"
+SERVER_NAME = "stoic-gate-mcp"
+SERVER_VERSION = "1.0.1"
 PROTOCOL_VERSION = "2026-07-28"
 MAX_STDIN_LINE_BYTES = 4_194_304
 
 TOOLS: list[dict[str, Any]] = [
     {
-        "name": "aurelius_filter_dichotomy",
+        "name": "stoic_filter_dichotomy",
         "description": "Separate controllable agency actions from external indifferents.",
         "inputSchema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array"}}},
     },
     {
-        "name": "aurelius_step_breaker",
+        "name": "stoic_step_breaker",
         "description": "Run Closed -> Open -> Half-Open emotional circuit breaker.",
         "inputSchema": {
             "type": "object",
@@ -40,32 +40,32 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "aurelius_audit_bundle",
+        "name": "stoic_audit_bundle",
         "description": "Run both dichotomy filter and emotional circuit breaker over a bundle.",
         "inputSchema": {"type": "object", "required": ["bundle"], "properties": {"bundle": {"type": "object"}}},
     },
     {
-        "name": "aurelius_triage_text",
+        "name": "stoic_triage_text",
         "description": "Triage multiline plain-text task/worry notes into controllable next actions.",
         "inputSchema": {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}}},
     },
     {
-        "name": "aurelius_next_actions",
+        "name": "stoic_next_actions",
         "description": "Extract minimal controllable next actions from an items list.",
         "inputSchema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array"}}},
     },
     {
-        "name": "aurelius_agency_score",
+        "name": "stoic_agency_score",
         "description": "Compute controllable agency ratio from an items list.",
         "inputSchema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array"}}},
     },
     {
-        "name": "aurelius_verify_license",
+        "name": "stoic_verify_license",
         "description": "Verify OSS MIT license status.",
         "inputSchema": {"type": "object", "properties": {"token": {"type": "string"}}},
     },
     {
-        "name": "aurelius_benchmark",
+        "name": "stoic_benchmark",
         "description": "Benchmark Python fallback vs Pure Safe Rust worker.",
         "inputSchema": {"type": "object", "properties": {"iterations": {"type": "integer"}}},
     },
@@ -73,28 +73,28 @@ TOOLS: list[dict[str, Any]] = [
 
 
 def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
-    if name == "aurelius_filter_dichotomy":
+    if name == "stoic_filter_dichotomy":
         return filter_dichotomy_of_control(args["items"])
-    if name == "aurelius_step_breaker":
+    if name == "stoic_step_breaker":
         return step_emotional_circuit_breaker(
             args["events"],
             failure_threshold=int(args.get("failure_threshold", 3)),
             cooldown_steps=int(args.get("cooldown_steps", 2)),
             recovery_probes_required=int(args.get("recovery_probes_required", 2)),
         )
-    if name == "aurelius_audit_bundle":
+    if name == "stoic_audit_bundle":
         return audit_stoic_bundle(args["bundle"])
-    if name == "aurelius_triage_text":
+    if name == "stoic_triage_text":
         return triage_text_block(str(args["text"]))
-    if name == "aurelius_next_actions":
+    if name == "stoic_next_actions":
         res = filter_dichotomy_of_control(args["items"])
         return {"next_actions": res["next_actions"], "count": len(res["next_actions"])}
-    if name == "aurelius_agency_score":
+    if name == "stoic_agency_score":
         res = filter_dichotomy_of_control(args["items"])
         return {"agency_ratio": res["agency_ratio"], "status": res["status"]}
-    if name == "aurelius_verify_license":
+    if name == "stoic_verify_license":
         return verify_license_token(args.get("token"))
-    if name == "aurelius_benchmark":
+    if name == "stoic_benchmark":
         return benchmark_backends(int(args.get("iterations", 200)))
     raise KeyError(f"Unknown tool {name!r}")
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from aurelius_stoic_gate import (
+from stoic_gate import (
     filter_dichotomy_of_control,
     step_emotional_circuit_breaker,
     using_rust_backend,

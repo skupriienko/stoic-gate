@@ -669,7 +669,7 @@ pub fn dispatch_request(req: &JsonValue) -> JsonValue {
             let mut res = BTreeMap::new();
             res.insert(
                 "worker".to_string(),
-                JsonValue::Str("aurelius-stoic-worker".to_string()),
+                JsonValue::Str("stoic-worker".to_string()),
             );
             res.insert(
                 "version".to_string(),

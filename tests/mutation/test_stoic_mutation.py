@@ -1,7 +1,7 @@
-"""Mutation-killing boundary tests for aurelius-stoic-gate."""
+"""Mutation-killing boundary tests for stoic-gate."""
 from __future__ import annotations
 
-from aurelius_stoic_gate import step_emotional_circuit_breaker
+from stoic_gate import step_emotional_circuit_breaker
 
 
 def test_breaker_re_trips_from_half_open_on_stressor() -> None:

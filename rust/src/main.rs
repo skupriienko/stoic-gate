@@ -3,8 +3,8 @@
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
-use aurelius_stoic_core::json::parse_json;
-use aurelius_stoic_core::{dispatch_request, err_response};
+use stoic_core::json::parse_json;
+use stoic_core::{dispatch_request, err_response};
 
 fn run_worker() -> io::Result<()> {
     let stdin = io::stdin();
@@ -31,18 +31,18 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("--version") => {
-            println!("aurelius-stoic-worker {}", env!("CARGO_PKG_VERSION"));
+            println!("stoic-worker {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         Some("--worker") => match run_worker() {
             Ok(()) => ExitCode::SUCCESS,
             Err(err) => {
-                eprintln!("aurelius-stoic-worker error: {err}");
+                eprintln!("stoic-worker error: {err}");
                 ExitCode::FAILURE
             }
         },
         _ => {
-            eprintln!("Usage: aurelius-stoic-worker [--version | --worker]");
+            eprintln!("Usage: stoic-worker [--version | --worker]");
             ExitCode::from(2)
         }
     }

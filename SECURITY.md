@@ -2,11 +2,11 @@
 
 ## Reporting a Vulnerability
 
-We take the security of `aurelius-stoic-gate` seriously. If you discover a security vulnerability, please **do not** open a public GitHub issue.
+We take the security of `stoic-gate` seriously. If you discover a security vulnerability, please **do not** open a public GitHub issue.
 
 Instead, please report it privately via **GitHub Security Advisories**:
 
-- Report URL: `https://github.com/skupriienko/aurelius-stoic-gate/security/advisories/new`
+- Report URL: `https://github.com/skupriienko/stoic-gate/security/advisories/new`
 
 Please include:
 - A clear description of the vulnerability and its potential impact.

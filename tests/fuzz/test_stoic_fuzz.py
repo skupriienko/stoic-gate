@@ -4,8 +4,8 @@ from __future__ import annotations
 import io
 import json
 
-from aurelius_stoic_gate.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
-from aurelius_stoic_gate.rust_core.fallback import (
+from stoic_gate.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
+from stoic_gate.rust_core.fallback import (
     filter_dichotomy_of_control,
     step_emotional_circuit_breaker,
 )

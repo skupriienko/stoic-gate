@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from aurelius_stoic_gate import cli, using_rust_backend
-from aurelius_stoic_gate.mcp_server import PROTOCOL_VERSION, TOOLS, handle_rpc_request
+from stoic_gate import cli, using_rust_backend
+from stoic_gate.mcp_server import PROTOCOL_VERSION, TOOLS, handle_rpc_request
 
 
 def test_rust_worker_binary_is_available() -> None:
@@ -42,14 +42,14 @@ def test_mcp_initialize_and_eight_tools() -> None:
     assert len(TOOLS) == 8
 
     calls = [
-        ("aurelius_filter_dichotomy", {"items": ["Write tests"]}),
-        ("aurelius_step_breaker", {"events": [False]}),
-        ("aurelius_audit_bundle", {"bundle": {"items": [], "events": []}}),
-        ("aurelius_triage_text", {"text": "Write tests"}),
-        ("aurelius_next_actions", {"items": ["Write tests"]}),
-        ("aurelius_agency_score", {"items": ["Write tests"]}),
-        ("aurelius_verify_license", {}),
-        ("aurelius_benchmark", {"iterations": 5}),
+        ("stoic_filter_dichotomy", {"items": ["Write tests"]}),
+        ("stoic_step_breaker", {"events": [False]}),
+        ("stoic_audit_bundle", {"bundle": {"items": [], "events": []}}),
+        ("stoic_triage_text", {"text": "Write tests"}),
+        ("stoic_next_actions", {"items": ["Write tests"]}),
+        ("stoic_agency_score", {"items": ["Write tests"]}),
+        ("stoic_verify_license", {}),
+        ("stoic_benchmark", {"iterations": 5}),
     ]
     for idx, (tool_name, args) in enumerate(calls, start=10):
         resp = handle_rpc_request(

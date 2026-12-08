@@ -1,7 +1,7 @@
-"""Unit tests for aurelius-stoic-gate."""
+"""Unit tests for stoic-gate."""
 from __future__ import annotations
 
-from aurelius_stoic_gate import (
+from stoic_gate import (
     audit_stoic_bundle,
     filter_dichotomy_of_control,
     step_emotional_circuit_breaker,

@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aurelius-stoic-gate"
-version = "1.0.0"
-description = "Zero-dependency Stoic dichotomy-of-control try/catch filter and Closed-Open-Half-Open emotional circuit breaker with Pure Safe Rust core, CLI, and MCP server."
+name = "stoic-gate"
+version = "1.0.1"
+description = "Stop reactive thrashing and wasted effort on uncontrollable external noise—deterministic dichotomy-of-control triage and Closed-Open-Half-Open emotional circuit breaker with a Pure Safe Rust core, CLI, and MCP server."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -40,14 +40,14 @@ dev = [
 ]
 
 [project.scripts]
-aurelius-stoic-gate = "aurelius_stoic_gate.cli:main"
-aurelius-stoic-gate-mcp = "aurelius_stoic_gate.mcp_server:main"
+stoic-gate = "stoic_gate.cli:main"
+stoic-gate-mcp = "stoic_gate.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-aurelius_stoic_gate = ["py.typed"]
+stoic_gate = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -67,6 +67,6 @@ ignore_missing_imports = true
 
 [project.urls]
 Homepage = "https://skupriienko.github.io/"
-Repository = "https://github.com/skupriienko/aurelius-stoic-gate"
+Repository = "https://github.com/skupriienko/stoic-gate"
 Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
-Issues = "https://github.com/skupriienko/aurelius-stoic-gate/issues"
+Issues = "https://github.com/skupriienko/stoic-gate/issues"

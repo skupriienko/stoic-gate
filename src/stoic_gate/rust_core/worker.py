@@ -1,4 +1,4 @@
-"""Leak-free line-delimited JSON stdio client for Pure Safe Rust ``aurelius-stoic-worker --worker``."""
+"""Leak-free line-delimited JSON stdio client for Pure Safe Rust ``stoic-worker --worker``."""
 from __future__ import annotations
 
 import atexit
@@ -13,11 +13,11 @@ import weakref
 from pathlib import Path
 from typing import Any
 
-_BIN_NAME = "aurelius-stoic-worker"
+_BIN_NAME = "stoic-worker"
 
 
 def is_rust_disabled() -> bool:
-    val = os.environ.get("AURELIUS_DISABLE_RUST", "").strip().lower()
+    val = os.environ.get("STOIC_DISABLE_RUST", "").strip().lower()
     return val in {"1", "true", "yes", "on"}
 
 

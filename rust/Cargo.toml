@@ -1,17 +1,17 @@
 [package]
-name = "aurelius_stoic_core"
-version = "1.0.0"
+name = "stoic_core"
+version = "1.0.1"
 edition = "2021"
 license = "MIT"
 description = "Pure Safe Rust core for Stoic dichotomy-of-control filtering and Closed-Open-Half-Open emotional circuit breaking."
 
 [lib]
-name = "aurelius_stoic_core"
+name = "stoic_core"
 path = "src/lib.rs"
 crate-type = ["rlib"]
 
 [[bin]]
-name = "aurelius-stoic-worker"
+name = "stoic-worker"
 path = "src/main.rs"
 
 [dependencies]

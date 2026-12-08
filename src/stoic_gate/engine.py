@@ -1,4 +1,4 @@
-"""Core aurelius-stoic-gate engine."""
+"""Core stoic-gate engine."""
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
