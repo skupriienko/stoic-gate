@@ -1,4 +1,5 @@
 """Core stoic-gate engine."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -53,9 +54,7 @@ def audit_stoic_bundle(bundle: Mapping[str, Any], *, backend: str = "auto") -> d
         recovery_probes_required=int(bundle.get("recovery_probes_required", 2)),
         backend=backend,
     )
-    calm_and_focused = (
-        dichotomy["agency_ratio"] >= 0.5 and breaker["final_state"] == "closed"
-    )
+    calm_and_focused = dichotomy["agency_ratio"] >= 0.5 and breaker["final_state"] == "closed"
     return {
         "calm_and_focused": calm_and_focused,
         "dichotomy": dichotomy,

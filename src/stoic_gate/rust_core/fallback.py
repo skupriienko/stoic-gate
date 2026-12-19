@@ -1,4 +1,5 @@
 """Pure-Python fallback algorithms with exact parity to stoic-worker."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence

@@ -1,4 +1,5 @@
 """Integration tests for CLI (9 commands), MCP server (8 tools), and Rust worker."""
+
 from __future__ import annotations
 
 import json

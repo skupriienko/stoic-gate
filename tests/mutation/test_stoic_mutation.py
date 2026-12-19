@@ -1,4 +1,5 @@
 """Mutation-killing boundary tests for stoic-gate."""
+
 from __future__ import annotations
 
 from stoic_gate import step_emotional_circuit_breaker

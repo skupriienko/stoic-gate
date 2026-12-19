@@ -45,10 +45,12 @@ from stoic_gate import (
     step_emotional_circuit_breaker,
 )
 
-filtered = filter_dichotomy_of_control([
-    "Write unit tests for the payment parser",
-    "Worry about competitor market reaction",
-])
+filtered = filter_dichotomy_of_control(
+    [
+        "Write unit tests for the payment parser",
+        "Worry about competitor market reaction",
+    ]
+)
 
 breaker = step_emotional_circuit_breaker(
     [True, True, True, False, False, False, False],
@@ -57,10 +59,12 @@ breaker = step_emotional_circuit_breaker(
     recovery_probes_required=2,
 )
 
-audit = audit_stoic_bundle({
-    "items": ["Write integration tests", "Measure latency p99"],
-    "events": [False, False],
-})
+audit = audit_stoic_bundle(
+    {
+        "items": ["Write integration tests", "Measure latency p99"],
+        "events": [False, False],
+    }
+)
 ```
 
 See [`examples/quickstart.py`](examples/quickstart.py) for a runnable end-to-end script.

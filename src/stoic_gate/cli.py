@@ -1,4 +1,5 @@
 """Command-line interface for stoic-gate (9 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -50,7 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     p_aud.add_argument("input_json", type=Path)
     p_aud.add_argument("--json", action="store_true")
 
-    p_next = sub.add_parser("next-actions", help="Extract minimal controllable next actions from JSON")
+    p_next = sub.add_parser(
+        "next-actions", help="Extract minimal controllable next actions from JSON"
+    )
     p_next.add_argument("input_json", type=Path)
     p_next.add_argument("--json", action="store_true")
 
@@ -81,9 +84,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "breaker":
         payload = _read_json_input(args.input_json)
         events = payload["events"] if isinstance(payload, dict) else payload
-        ft = int(payload.get("failure_threshold", args.failure_threshold)) if isinstance(payload, dict) else args.failure_threshold
-        cs = int(payload.get("cooldown_steps", args.cooldown_steps)) if isinstance(payload, dict) else args.cooldown_steps
-        rp = int(payload.get("recovery_probes_required", args.recovery_probes)) if isinstance(payload, dict) else args.recovery_probes
+        ft = (
+            int(payload.get("failure_threshold", args.failure_threshold))
+            if isinstance(payload, dict)
+            else args.failure_threshold
+        )
+        cs = (
+            int(payload.get("cooldown_steps", args.cooldown_steps))
+            if isinstance(payload, dict)
+            else args.cooldown_steps
+        )
+        rp = (
+            int(payload.get("recovery_probes_required", args.recovery_probes))
+            if isinstance(payload, dict)
+            else args.recovery_probes
+        )
         _emit(
             step_emotional_circuit_breaker(
                 events,
@@ -102,7 +117,9 @@ def main(argv: list[str] | None = None) -> int:
         payload = _read_json_input(args.input_json)
         items = payload["items"] if isinstance(payload, dict) else payload
         res = filter_dichotomy_of_control(items)
-        _emit({"next_actions": res["next_actions"], "count": len(res["next_actions"])}, as_json=True)
+        _emit(
+            {"next_actions": res["next_actions"], "count": len(res["next_actions"])}, as_json=True
+        )
         return 0
     if args.command == "agency-score":
         payload = _read_json_input(args.input_json)

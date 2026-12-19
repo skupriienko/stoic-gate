@@ -1,4 +1,5 @@
 """Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for stoic-gate."""
+
 from __future__ import annotations
 
 import json
@@ -23,7 +24,11 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "stoic_filter_dichotomy",
         "description": "Separate controllable agency actions from external indifferents.",
-        "inputSchema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["items"],
+            "properties": {"items": {"type": "array"}},
+        },
     },
     {
         "name": "stoic_step_breaker",
@@ -42,22 +47,38 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "stoic_audit_bundle",
         "description": "Run both dichotomy filter and emotional circuit breaker over a bundle.",
-        "inputSchema": {"type": "object", "required": ["bundle"], "properties": {"bundle": {"type": "object"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["bundle"],
+            "properties": {"bundle": {"type": "object"}},
+        },
     },
     {
         "name": "stoic_triage_text",
         "description": "Triage multiline plain-text task/worry notes into controllable next actions.",
-        "inputSchema": {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {"text": {"type": "string"}},
+        },
     },
     {
         "name": "stoic_next_actions",
         "description": "Extract minimal controllable next actions from an items list.",
-        "inputSchema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["items"],
+            "properties": {"items": {"type": "array"}},
+        },
     },
     {
         "name": "stoic_agency_score",
         "description": "Compute controllable agency ratio from an items list.",
-        "inputSchema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array"}}},
+        "inputSchema": {
+            "type": "object",
+            "required": ["items"],
+            "properties": {"items": {"type": "array"}},
+        },
     },
     {
         "name": "stoic_verify_license",
@@ -125,15 +146,25 @@ def handle_rpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps(payload)}], "isError": False},
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(payload)}],
+                    "isError": False,
+                },
             }
         except (KeyError, TypeError, ValueError, OSError) as exc:
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps({"error": str(exc)})}], "isError": True},
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps({"error": str(exc)})}],
+                    "isError": True,
+                },
             }
-    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+    return {
+        "jsonrpc": "2.0",
+        "id": req_id,
+        "error": {"code": -32601, "message": f"Method not found: {method}"},
+    }
 
 
 def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) -> None:
@@ -154,7 +185,11 @@ def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) 
                 req = json.loads(raw)
                 resp = handle_rpc_request(req)
             except json.JSONDecodeError as exc:
-                resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}
+                resp = {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32700, "message": str(exc)},
+                }
         if resp is not None:
             out_stream.write(json.dumps(resp) + "\n")
             out_stream.flush()

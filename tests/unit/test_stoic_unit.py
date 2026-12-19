@@ -1,4 +1,5 @@
 """Unit tests for stoic-gate."""
+
 from __future__ import annotations
 
 from stoic_gate import (
@@ -33,7 +34,15 @@ def test_step_emotional_circuit_breaker_full_cycle() -> None:
     )
     assert res["trip_count"] == 1
     assert res["final_state"] == "closed"
-    assert res["history"] == ["closed", "closed", "open", "open", "half_open", "half_open", "closed"]
+    assert res["history"] == [
+        "closed",
+        "closed",
+        "open",
+        "open",
+        "half_open",
+        "half_open",
+        "closed",
+    ]
 
 
 def test_triage_audit_and_license() -> None:

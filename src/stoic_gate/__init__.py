@@ -1,4 +1,5 @@
 """Zero-dependency Stoic dichotomy filter and emotional circuit breaker with Pure Safe Rust core."""
+
 from __future__ import annotations
 
 from .engine import (
