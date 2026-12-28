@@ -33,8 +33,6 @@ cargo build --release --manifest-path rust/Cargo.toml
 
 ## Quickstart
 
-Deterministic `stoic-gate` workflows and examples for **Quickstart** are documented below.
-
 ### CLI Quickstart
 
 ```bash
@@ -103,12 +101,13 @@ Available MCP tools: `stoic_filter_dichotomy`, `stoic_step_breaker`, `stoic_audi
 
 ## Competitive Comparison Matrix
 
-| Capability | `stoic-gate` | Journaling Apps | LLM Prompting | SRE Circuit Breakers |
-| :--- | :--- | :--- | :--- | :--- |
-| Dichotomy-of-control filter | Deterministic | Manual | Non-deterministic | N/A |
-| Emotional circuit-breaker FSM | `closed`/`open`/`half_open` | None | None | Network-only |
-| Zero runtime deps | Yes | Cloud/App | API key | Library-dependent |
-| Pure Safe Rust + MCP stdio | Yes (`#![forbid(unsafe_code)]`) | No | Separate | No |
+| Capability | `stoic-gate` | `Meta Llama Guard` | `OpenAI Moderation` | `Detoxify` | `pybreaker` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Dichotomy-of-control filter | Deterministic | No | No | No | No |
+| Emotional circuit-breaker FSM | `closed`/`open`/`half_open` | No | No | No | Network only |
+| Zero runtime dependencies | Yes (`stdlib` + Rust) | GPU / LLM | Cloud API | PyTorch | Pure Python |
+| Pure Safe Rust + MCP stdio | Yes (`#![forbid(unsafe_code)]`) | No | No | No | No |
+| ML toxicity / policy classification | No (cue-based) | Yes | Yes | Yes | No |
 
 See [`docs/COMPETITIVE_RESEARCH.md`](docs/COMPETITIVE_RESEARCH.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
 

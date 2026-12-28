@@ -1,90 +1,133 @@
-# Competitive Research: `stoic-gate`
+# Competitive Research — `stoic-gate` (`v1.0.1`)
 
 ## Executive Summary
 
-Teams adopting automated verification and structured diagnostics face a recurring trade-off between heavyweight SaaS/cloud platforms, brittle ad-hoc scripts, and non-deterministic LLM prompts. `stoic-gate` fills the **local-first, zero-egress, deterministic CLI + Python API + Stdio MCP** niche so engineers can run repeatable checks inside CI/CD pipelines and AI agent workflows with zero vendor lock-in.
+`stoic-gate` occupies a unique **deterministic operational-triage and circuit-breaker niche** for engineering teams and autonomous agents: separating controllable actions from external noise (*dichotomy of control*) and throttling reactive thrashing via a **`closed -> open -> half_open` FSM** with zero external runtime dependencies and a Pure Safe Rust (`#![forbid(unsafe_code)]`) worker. Adjacent open-source and managed ecosystems address different problems: **`Meta Llama Guard`**, **`OpenAI Moderation API`**, and **`Detoxify`** run ML-based text safety/toxicity classification; **`pybreaker`** implements Python circuit breakers strictly for unreliable network calls; and Google Jigsaw's **`Perspective API`** wound down at the end of 2026.
 
-## Key Research Findings (Cited)
+## Key Research Findings
 
-1. **Zero-toolchain CLI distribution accelerates adoption.** Projects like `astral-sh/uv` and `astral-sh/ruff` prove that fast, self-contained local CLIs with drop-in ergonomics dramatically outperform multi-service developer tools ([astral-sh/uv](https://github.com/astral-sh/uv), [astral-sh/ruff](https://github.com/astral-sh/ruff)).
-2. **Rust core + Python interface sets the performance benchmark.** `PyO3/pyo3` and `pydantic/pydantic-core` demonstrate that pairing safe native acceleration with typed Python APIs preserves developer ergonomics while eliminating runtime bloat ([PyO3/pyo3](https://github.com/PyO3/pyo3), [pydantic/pydantic-core](https://github.com/pydantic/pydantic-core)).
-3. **Model Context Protocol (MCP) is the standard agent tool layer.** Official Python SDK patterns (`modelcontextprotocol/python-sdk` and FastMCP) establish Stdio JSON-RPC 2.0 as the lowest-friction integration surface for local AI coding agents ([modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk), [FastMCP](https://gofastmcp.com/)).
-4. **Deterministic gates outperform raw LLM scoring in CI.** Unlike stochastic prompt-based checks, stateful and deterministic graph/rule engines (`langchain-ai/langgraph` orchestration philosophy) provide repeatable audit trails and predictable exit codes ([langchain-ai/langgraph](https://github.com/langchain-ai/langgraph)).
-5. **Reader-first documentation lowers onboarding time.** Top-starred repositories follow `standard-readme` structure with concise value propositions, badges, and copy-pasteable quickstarts ([standard-readme](https://github.com/standard-readme/standard-readme), [badges/shields](https://github.com/badges/shields)).
+1. **`OpenAI Moderation API` (`omni-moderation-latest`) Covers Multimodal Cloud Safety:** Free for OpenAI API customers (`https://platform.openai.com/docs/guides/moderation`), it returns multi-category confidence scores across text and images. It requires cloud data egress and offers no dichotomy-of-control triage or circuit-breaker FSM.
+2. **`Meta Llama Guard` Leads Open-Source Custom Policy Classification:** Self-hosted LLM safety classifiers built on Llama (`https://github.com/meta-llama/PurpleLlama`) safeguard prompts and responses against jailbreaks and policy violations. They demand GPU infrastructure and do not compute `agency_ratio` or step emotional circuit breakers.
+3. **`Perspective API` Sunset Creates Migration Pressure (End of 2026):** Google Jigsaw's cloud toxicity API wound down at the end of 2026, nudging lightweight toxicity scoring toward self-hosted open-source transformers like **`Detoxify`** (`https://github.com/unitaryai/detoxify`).
+4. **`Detoxify` Provides Lightweight Self-Hosted Toxicity Scoring:** Built on BERT/RoBERTa, `Detoxify` outputs toxicity, insult, and identity-attack probabilities locally without requiring a generative LLM. It still requires PyTorch/Transformers and solves content moderation rather than agency triage.
+5. **`pybreaker` Implements the Classic `Closed -> Open -> Half-Open` Pattern for I/O:** Python's `pybreaker` (`https://github.com/danielfm/pybreaker`) protects remote HTTP/DB calls from cascading failures using the same 3-state FSM topology that `stoic-gate` adapts for stressor streams and cooldown recovery probes.
+6. **Cue-Based Determinism Beats ML Latency in Agent Pre-Flight Hooks:** For zero-dependency, millisecond-latency MCP tool calls (`stoic-gate-mcp`, `4 MiB` guard), deterministic Rust/Python cue matching guarantees repeatable outputs with zero API cost, zero GPU requirement, and zero prompt leakage.
 
 ## Competitor Profiles
 
-### 1. Generic Cloud LLM APIs & Prompt Wrappers
-- **Strengths:** Broad natural-language flexibility and zero domain modeling upfront.
-- **Limitations:** Non-deterministic outputs, ongoing per-token cost, rate limits, and outbound data egress that violates strict air-gapped or privacy policies.
+### 1. `Meta Llama Guard` (`meta-llama/PurpleLlama`)
+- **URL:** `https://github.com/meta-llama/PurpleLlama`
+- **Strengths:** Open-source, customizable safety taxonomy, self-hosted data privacy, strong prompt/response policy classification.
+- **Limitations vs `stoic-gate`:** Requires GPU hosting; solves content safety rather than dichotomy-of-control triage or `closed`/`open`/`half_open` stressor throttling.
 
-### 2. Enterprise SaaS Analytics & Workflow Suites
-- **Strengths:** Managed dashboards, SSO/RBAC, team-wide historical reporting, and native Slack/Jira connectors.
-- **Limitations:** Subscription cost, cloud telemetry requirements, slow customization, and limited suitability as lightweight pre-commit or MCP gates.
+### 2. `OpenAI Moderation API` (`omni-moderation-latest`)
+- **URL:** `https://platform.openai.com/docs/guides/moderation`
+- **Strengths:** Free for API users, handles text + images, high accuracy on hate/harassment/self-harm/violence categories.
+- **Limitations vs `stoic-gate`:** Proprietary cloud API (third-party data egress, fixed taxonomy); no offline execution or circuit-breaker FSM.
 
-### 3. Heavyweight Python ML / Data-Science Stacks
-- **Strengths:** Rich ecosystem for neural embeddings, statistical modeling, and distributed compute (`ray-project/ray`).
-- **Limitations:** Large dependency trees, slow cold-start in CI runners, and operational complexity disproportionate to focused deterministic checks.
+### 3. `Detoxify` (`unitaryai/detoxify`)
+- **URL:** `https://github.com/unitaryai/detoxify`
+- **Strengths:** Fast self-hosted BERT/RoBERTa toxicity scoring without generative LLM overhead; customizable via fine-tuning.
+- **Limitations vs `stoic-gate`:** Requires PyTorch/Transformers; scores profanity/toxicity rather than engineering agency vs. external noise.
 
-### 4. Ad-Hoc Internal Scripts & Spreadsheets
-- **Strengths:** Fast to prototype for a single team or one-off analysis.
-- **Limitations:** Undocumented edge cases, no shared typed contract, fragile error handling, and no standard MCP/CLI interface for agentic reuse.
+### 4. `pybreaker` (`danielfm/pybreaker`)
+- **URL:** `https://github.com/danielfm/pybreaker`
+- **Strengths:** Lightweight Python implementation of the `closed -> open -> half_open` circuit-breaker pattern for flaky network dependencies.
+- **Limitations vs `stoic-gate`:** Network-call decorator only; lacks dichotomy-of-control filtering, `agency_ratio`, Safe Rust worker, or MCP stdio server.
 
-### 5. Plugin Microkernels (`pytest-dev/pluggy` Pattern)
-- **Strengths:** Clean separation between core hooks and domain extensions ([pytest-dev/pluggy](https://github.com/pytest-dev/pluggy)).
-- **Limitations:** Provides extension plumbing rather than ready-to-run domain engines.
+## Multi-Dimensional Comparison Matrix
 
-## Competitive Comparison Matrix
+| Dimension | `stoic-gate` | `Meta Llama Guard` | `OpenAI Moderation` | `Detoxify` | `pybreaker` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Zero External Runtime Deps** | Yes (`stdlib` + Rust) | No (GPU/LLM) | Cloud API | No (PyTorch) | Pure Python |
+| **Dichotomy-of-Control Filter** | Yes (`engine.py`) | No | No | No | No |
+| **`agency_ratio` & Next Actions** | Yes | No | No | No | No |
+| **Circuit-Breaker FSM (`closed`/`open`/`half_open`)** | Yes (stressor stream) | No | No | No | Yes (I/O calls) |
+| **Pure Safe Rust Worker (`0 unsafe`)** | Yes (`stoic-worker`) | No | No | No | No |
+| **Built-In Stdio MCP Server** | Yes (8 tools) | No | No | No | No |
+| **Multimodal Safety Classification** | No | Variant-dep | Yes (text+img) | No | No |
+| **ML Toxicity / Jailbreak Detection** | No (cue-based) | Yes | Yes | Yes | No |
+| **Offline / Zero-Egress Execution** | Yes | Yes (self-host) | No (cloud) | Yes | Yes |
 
-| Dimension | `stoic-gate` | Cloud LLM Prompts | Enterprise SaaS | Ad-Hoc Scripts | Heavy ML Stack | Plugin Microkernel |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Determinism** | Exact (100%) | Low (stochastic) | High | Medium | Medium | N/A (framework) |
-| **Zero-Egress / Local-First** | Yes | No (API egress) | No (cloud) | Yes | Usually | Yes |
-| **Runtime Dependencies** | Minimal / Zero | SDK + Network | Hosted | Varies | Heavy | Minimal |
-| **CI/CD Exit-Code Gate** | Native | Fragile | Webhook/API | Manual | Slow | Via plugins |
-| **Stdio MCP Tooling** | Native | External wrapper | Rare | None | Custom | Custom |
-| **Cold-Start Speed** | Instant (`<10 ms`) | Network-bound | N/A | Fast | Slow | Fast |
-| **Maintenance Burden** | Low | Prompt drift | Vendor lock-in | High | High | Low |
-| **Air-Gapped Ready** | Yes | No | No | Yes | Partial | Yes |
+## When Competitors Are Strictly Superior
 
-## When to Choose Competitors Instead
+- **Choose `Meta Llama Guard`** when you need self-hosted, customizable **LLM prompt/response safety classification** (prompt injections, jailbreaks, policy violations) with private VPC data control.
+- **Choose `OpenAI Moderation API`** when you want a zero-cost, managed cloud API for **multimodal (text + image) content moderation**.
+- **Choose `Detoxify`** when filtering **user-generated comment toxicity** (insults, profanity, identity attacks) self-hosted without running a full generative LLM.
+- **Choose `pybreaker`** when wrapping Python **network/database client functions** with a standard I/O circuit breaker.
 
-- Choose **Cloud LLM APIs** when you need open-ended prose generation, creative synthesis, or fuzzy classification over unconstrained natural language where determinism is not required.
-- Choose **Enterprise SaaS suites** when your primary need is cross-org dashboards, SSO/RBAC governance, or managed integrations with external ticketing/HR systems.
-- Choose **Heavy ML / distributed compute stacks** (e.g., [ray-project/ray](https://github.com/ray-project/ray)) when operating on multi-gigabyte corpora or training custom neural models.
-- Choose **Ad-hoc scripts** only for disposable one-off explorations that will never enter CI/CD or be called by an automated agent.
+## Decision Summary
 
-## Verified Primary Sources
-
-1. `astral-sh/uv` — https://github.com/astral-sh/uv
-2. `astral-sh/ruff` — https://github.com/astral-sh/ruff
-3. `PyO3/pyo3` — https://github.com/PyO3/pyo3
-4. `pydantic/pydantic-core` — https://github.com/pydantic/pydantic-core
-5. `modelcontextprotocol/python-sdk` — https://github.com/modelcontextprotocol/python-sdk
-6. `FastMCP` — https://gofastmcp.com/
-7. `langchain-ai/langgraph` — https://github.com/langchain-ai/langgraph
-8. `ray-project/ray` — https://github.com/ray-project/ray
-9. `pytest-dev/pluggy` — https://github.com/pytest-dev/pluggy
-10. `standard-readme/standard-readme` — https://github.com/standard-readme/standard-readme
-11. `badges/shields` — https://github.com/badges/shields
-
-## Evaluation & Adoption Rubric
-
-| Criterion | Question to Ask Before Adopting `stoic-gate` | Expected Outcome |
+| Primary Need | Recommended Tool | Why |
 | :--- | :--- | :--- |
-| **Determinism** | Does this check run in CI or automated agent loops? | Same input always produces identical output |
-| **Data Privacy** | Can payloads leave the local workstation or VPC? | No — zero egress required |
-| **Latency Budget** | Is sub-second feedback required on every PR/commit? | Yes — lightweight local execution |
-| **Agent Integration** | Do coding agents need structured JSON-RPC tool access? | Yes — native Stdio MCP server |
-| **Maintainability** | Does the team want minimal runtime dependencies? | Yes — zero/minimal dependency footprint |
+| Deterministic agency triage + stressor circuit breaker via CLI/MCP | `stoic-gate` (`v1.0.1`) | Zero deps, Safe Rust worker, 8 MCP tools |
+| Self-hosted LLM prompt/response safety guard | `Meta Llama Guard` | Customizable open-source classifier |
+| Managed multimodal text+image moderation | `OpenAI Moderation API` | Free, zero-ops cloud endpoint |
+| Lightweight self-hosted comment toxicity filter | `Detoxify` | BERT/RoBERTa without heavy LLM backbone |
+| Python network-call circuit breaker | `pybreaker` | Minimal decorator for flaky I/O |
 
-## Migration Path from Alternatives
+## Frequently Asked Questions
 
-1. **Baseline Run:** Invoke `stoic-gate` locally alongside your existing script or checklist and compare findings.
-2. **Warn-Only CI Gate:** Add `stoic-gate` as a non-blocking step in GitHub Actions to measure signal-to-noise ratio.
-3. **Enforcing Gate:** Flip to blocking exit codes once baseline rules and thresholds match team conventions.
-4. **MCP Integration:** Register `stoic-gate-mcp` in your local agent configuration so assistants validate inputs before opening PRs.
+- **Is `stoic-gate` a medical or clinical mental-health tool?** No. It is a deterministic operational triage and circuit-breaker utility for engineering workflows and AI agents.
+- **Can `stoic-gate` detect subtle sarcasm or semantic toxicity?** No. It is intentionally cue-based for zero-dependency predictability; pair with `Llama Guard` or `Detoxify` for ML NLP classification.
+- **How do I force pure-Python execution?** Set `STOIC_DISABLE_RUST=1` in the environment to route through `src/stoic_gate/rust_core/fallback.py`.
 
-## Methodology Note
+## Primary Sources
 
-Competitive comparisons reflect publicly documented capabilities and architectural patterns verified during Stage 1 portfolio research (`2024–2026`). Star counts, licenses, and repository links are subject to upstream evolution. Always re-verify upstream releases before making long-term procurement decisions.
+- `meta-llama/PurpleLlama` (Llama Guard): https://github.com/meta-llama/PurpleLlama
+- OpenAI Moderation API docs: https://platform.openai.com/docs/guides/moderation
+- `unitaryai/detoxify`: https://github.com/unitaryai/detoxify
+- `danielfm/pybreaker`: https://github.com/danielfm/pybreaker
+
+## Research Methodology
+
+- Moderation, safety-classifier, and circuit-breaker comparisons were verified via targeted web searches.
+- All `stoic-gate` modules (`engine.py`, `rust_core/`, `rust/`, `cli.py`, `mcp_server.py`), symbols (`filter_dichotomy_of_control`, `step_emotional_circuit_breaker`, `triage_text_block`, `audit_stoic_bundle`, `verify_license_token`), and 8 MCP tools reflect the repository's `README.md`.
+- Zero unverified benchmark figures or synthetic speedups are claimed in this document.
+
+## Layer-by-Layer Positioning
+
+| Layer | `stoic-gate` Role | Complementary Tool |
+| :--- | :--- | :--- |
+| Operational Agency Triage | Core strength (`filter_dichotomy_of_control`) | Host agent orchestrator |
+| Stressor Cooldown FSM | Core strength (`step_emotional_circuit_breaker`) | `pybreaker` for network I/O |
+| ML Toxicity / Policy Safety | Out of scope | `Meta Llama Guard`, `OpenAI Moderation`, `Detoxify` |
+
+## Related Documentation
+
+- [README](../README.md)
+- [Architecture](ARCHITECTURE.md)
+- [Specification](spec.md)
+- [Quickstart Example](../examples/quickstart.py)
+- [License](../LICENSE)
+
+## Maintenance & Re-Audit Cadence
+
+- Re-check `Meta Llama Guard`, `OpenAI Moderation API`, `Detoxify`, and `pybreaker` status annually.
+- Confirm `stoic-worker` (`#![forbid(unsafe_code)]`) and `fallback.py` maintain exact 1:1 parity under `STOIC_DISABLE_RUST=1`.
+- Verify `stoic-gate benchmark --iterations 200` and `examples/quickstart.py` before tagging any release.
+
+## Glossary of Triage & Circuit-Breaker Terms
+
+- **Dichotomy of Control:** Separating controllable actions (`agency`) from uncontrollable external events (`indifferents`).
+- **`agency_ratio`:** Fraction of triaged items classified as actionable under direct operator control.
+- **Circuit-Breaker FSM:** Three-state pattern (`closed -> open -> half_open -> closed`) preventing cascading reactive thrashing.
+- **Cooldown Steps (`cooldown_steps`):** Minimum quiet period enforced in `open` state before permitting `half_open` recovery probes.
+- **Recovery Probes (`recovery_probes_required`):** Consecutive non-stressor events (`False`) required to reset from `half_open` back to `closed`.
+- **Cue-Based Classification:** Deterministic lexical matching avoiding ML inference latency, GPU cost, and non-determinism.
+
+## Adoption Checklist
+
+1. Run `stoic-gate triage-text` on sample operational backlog items to calibrate controllable vs. external cues.
+2. Configure `failure_threshold`, `cooldown_steps`, and `recovery_probes_required` in `step_emotional_circuit_breaker()` to match team escalation cadence.
+3. Pair with `Meta Llama Guard` or `Detoxify` whenever contextual toxicity or jailbreak detection is required.
+4. Keep `stoic-gate-mcp` registered over stdio for low-latency deterministic pre-flight checks.
+
+## Summary Comparison by Signal Type
+
+| Signal Type | Recommended Tool | Rationale |
+| :--- | :--- | :--- |
+| Engineering agency vs. external noise | `stoic-gate` | Deterministic cue-based triage, zero deps |
+| Consecutive stressor cooldown throttling | `stoic-gate` (`step_emotional_circuit_breaker`) | `closed -> open -> half_open` FSM |
+| Network / DB call fault isolation | `pybreaker` | Dedicated I/O decorator |
+| Semantic toxicity or jailbreak detection | `Meta Llama Guard` / `OpenAI Moderation` / `Detoxify` | ML classification |
