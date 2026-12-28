@@ -11,13 +11,16 @@
 
 > Stop reactive thrashing and wasted effort on uncontrollable external noise—deterministic dichotomy-of-control triage and `Closed -> Open -> Half-Open` emotional circuit breaking with a Pure Safe Rust core.
 
-## Why It Exists
-
+## The Problem
 Operational stress degrades engineering judgment in two predictable ways: teams burn cycles on external events they cannot control (market swings, upstream outages, rumors), and cascading stressors trigger reactive thrashing instead of a structured cooldown.
 
 `stoic-gate` gives humans and autonomous agents two deterministic guardrails:
 1. **Dichotomy of Control Filter** — Separates controllable agency actions from external indifferents, computes an `agency_ratio`, and extracts minimal actionable next steps.
 2. **Emotional Circuit Breaker** — Trips from `closed` to `open` when consecutive stressors hit `failure_threshold`, enforces a `cooldown_steps` recovery window, and gates return to `closed` through `half_open` recovery probes.
+
+```
+Stressors / Items -> [Dichotomy Filter] -> [Closed -> Open -> Half-Open Breaker] -> Actionable Next Steps
+```
 
 ## Installation
 
@@ -28,7 +31,11 @@ pip install "git+https://github.com/skupriienko/stoic-gate.git"
 cargo build --release --manifest-path rust/Cargo.toml
 ```
 
-## CLI Quickstart
+## Quickstart
+
+Deterministic `stoic-gate` workflows and examples for **Quickstart** are documented below.
+
+### CLI Quickstart
 
 ```bash
 stoic-gate triage-text $'Write unit tests for parser\nWorry about market crash'
@@ -93,6 +100,17 @@ Available MCP tools: `stoic_filter_dichotomy`, `stoic_step_breaker`, `stoic_audi
 - **`src/stoic_gate/cli.py`**: 9 subcommands (`filter`, `breaker`, `audit`, `next-actions`, `agency-score`, `triage-text`, `verify-license`, `benchmark`, `mcp`).
 - **`src/stoic_gate/mcp_server.py`**: Zero-dependency stdio JSON-RPC 2.0 MCP server with a 4 MiB line guard.
 - **Full Specification**: See [`docs/spec.md`](docs/spec.md).
+
+## Competitive Comparison Matrix
+
+| Capability | `stoic-gate` | Journaling Apps | LLM Prompting | SRE Circuit Breakers |
+| :--- | :--- | :--- | :--- | :--- |
+| Dichotomy-of-control filter | Deterministic | Manual | Non-deterministic | N/A |
+| Emotional circuit-breaker FSM | `closed`/`open`/`half_open` | None | None | Network-only |
+| Zero runtime deps | Yes | Cloud/App | API key | Library-dependent |
+| Pure Safe Rust + MCP stdio | Yes (`#![forbid(unsafe_code)]`) | No | Separate | No |
+
+See [`docs/COMPETITIVE_RESEARCH.md`](docs/COMPETITIVE_RESEARCH.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
 
 ## When NOT to Use
 
